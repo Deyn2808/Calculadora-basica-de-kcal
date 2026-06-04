@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrición Personal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e0dfd8;--border2:#ccc;
+  --accent:#1a1a1a;--accent-text:#fff;
+  --green-bg:#EAF3DE;--green-text:#3B6D11;
+  --amber-bg:#FAEEDA;--amber-text:#854F0B;
+  --red-bg:#FCEBEB;--red-text:#A32D2D;
+  --blue-bg:#E6F1FB;--blue-text:#185FA5;
+  --radius:10px;--radius-sm:7px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1c;--bg2:#252525;--bg3:#2e2e2e;
+    --text:#f0efea;--text2:#aaa;--text3:#666;
+    --border:#3a3a3a;--border2:#555;
+    --accent:#f0efea;--accent-text:#1c1c1c;
+    --green-bg:#173404;--green-text:#C0DD97;
+    --amber-bg:#412402;--amber-text:#FAC775;
+    --red-bg:#501313;--red-text:#F7C1C1;
+    --blue-bg:#042C53;--blue-text:#B5D4F4;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+.app-shell{max-width:680px;margin:0 auto;background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.top-bar{padding:1.25rem 1.25rem .5rem;border-bottom:0.5px solid var(--border)}
+.top-bar h1{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.top-bar p{font-size:13px;color:var(--text2);margin-top:2px}
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--bg);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:70px;padding:10px 4px;font-size:12px;border:none;background:none;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
+.tab i{font-size:18px}
+.tab.active{color:var(--text);border-bottom:2px solid var(--text);font-weight:500}
+.content{flex:1;padding:1.25rem;overflow-y:auto}
+.section{display:none}.section.active{display:block}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:.85rem}
+.card-title{font-size:14px;font-weight:500;margin-bottom:.85rem}
+label.lbl{font-size:12px;color:var(--text2);margin-bottom:3px;display:block}
+input[type=number],input[type=text],select{width:100%;height:38px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:0 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fg{margin-bottom:.85rem}
+.btn{width:100%;padding:11px;background:var(--accent);color:var(--accent-text);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;margin-top:4px;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:active{opacity:.7}
+.metric-card{background:var(--bg2);border-radius:var(--radius-sm);padding:.85rem;text-align:center}
+.metric-lbl{font-size:11px;color:var(--text2);margin-bottom:3px}
+.metric-val{font-size:21px;font-weight:600}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.tip{font-size:12px;color:var(--text2);background:var(--bg2);border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px;line-height:1.6}
+.goal-card{border-left:3px solid #ccc;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.9rem 1rem;margin-bottom:.7rem;background:var(--bg2)}
+.goal-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.goal-kcal{font-size:22px;font-weight:600}
+.goal-desc{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5}
+.diet-card{border:0.5px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;margin-bottom:.75rem;cursor:pointer;transition:border-color .15s}
+.diet-card:hover{border-color:var(--border2)}
+.diet-header{display:flex;justify-content:space-between;align-items:flex-start}
+.diet-name{font-size:15px;font-weight:500;margin-bottom:3px}
+.diet-body{display:none;margin-top:1rem;border-top:0.5px solid var(--border);padding-top:1rem}
+.diet-card.open .diet-body{display:block}
+.diet-card.open .chev{transform:rotate(180deg)}
+.chev{font-size:16px;color:var(--text3);transition:transform .2s;margin-top:2px}
+.meal{margin-bottom:.85rem}
+.meal-t{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
+.meal-d{font-size:13px;line-height:1.55}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;margin-right:4px;margin-bottom:4px;font-weight:500}
+.t-green{background:var(--green-bg);color:var(--green-text)}
+.t-amber{background:var(--amber-bg);color:var(--amber-text)}
+.t-red{background:var(--red-bg);color:var(--red-text)}
+.t-blue{background:var(--blue-bg);color:var(--blue-text)}
+.macro-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.macro-name{width:90px;color:var(--text2)}
+.macro-bar{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.macro-fill{height:100%;border-radius:3px}
+.macro-val{width:38px;text-align:right;color:var(--text2)}
+.food-row{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.food-name{font-size:14px;font-weight:500}
+.food-macros{font-size:11px;color:var(--text2);margin-top:1px}
+.food-kcal{font-size:14px;font-weight:500;margin-right:8px}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px}
+.del-btn:hover{color:var(--red-text)}
+.calc-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.calc-row:last-child{border:none}
+.calc-lbl{color:var(--text2)}
+.calc-val{font-weight:500}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3);font-size:13px}
+.result-hidden{display:none}
+.section-lbl{font-size:12px;color:var(--text2);font-weight:500;letter-spacing:.4px;text-transform:uppercase;margin-bottom:.75rem;margin-top:.25rem}
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:1rem}
+.preset-btn{padding:7px 10px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:12px;cursor:pointer;text-align:left;transition:background .1s}
+.preset-btn:hover{background:var(--bg2)}
+.preset-name{font-weight:500}
+.preset-k{color:var(--text2);font-size:11px}
+.total-bar-wrap{margin:1rem 0 .5rem}
+.total-bar-bg{width:100%;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.total-bar-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .3s}
+.total-bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-bar">
+    <h1>🥗 Nutrición Personal</h1>
+    <p>Calculadora de calorías y dietas</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('calc',this)"><i class="ti ti-calculator"></i>Calcular</button>
+    <button class="tab" onclick="showTab('goals',this)"><i class="ti ti-target"></i>Objetivos</button>
+    <button class="tab" onclick="showTab('diets',this)"><i class="ti ti-salad"></i>Dietas</button>
+    <button class="tab" onclick="showTab('tracker',this)"><i class="ti ti-list-check"></i>Registro</button>
+  </div>
+
+  <div class="content">
+
+    <!-- CALCULADORA -->
+    <div id="calc" class="section active">
+      <div class="card">
+        <div class="card-title">Tus datos personales</div>
+        <div class="grid2">
+          <div class="fg"><label class="lbl">Edad</label><input type="number" id="age" value="25" min="10" max="100"></div>
+          <div class="fg"><label class="lbl">Sexo</label><select id="sex"><option value="m">Hombre</option><option value="f">Mujer</option></select></div>
+          <div class="fg"><label class="lbl">Peso (kg)</label><input type="number" id="weight" value="75" min="30" max="250"></div>
+          <div class="fg"><label class="lbl">Altura (cm)</label><input type="number" id="height" value="175" min="100" max="250"></div>
+        </div>
+        <div class="fg"><label class="lbl">Nivel de actividad</label>
+          <select id="activity">
+            <option value="1.2">Sedentario (sin ejercicio)</option>
+            <option value="1.375">Ligeramente activo (1-3 días/sem)</option>
+            <option value="1.55" selected>Moderadamente activo (3-5 días/sem)</option>
+            <option value="1.725">Muy activo (6-7 días/sem)</option>
+            <option value="1.9">Atleta / trabajo físico intenso</option>
+          </select>
+        </div>
+        <button class="btn" onclick="calculate()">Calcular mis calorías</button>
+      </div>
+
+      <div id="calcResult" class="result-hidden">
+        <div class="section-lbl">Tus métricas</div>
+        <div class="grid4" id="metricCards" style="margin-bottom:.85rem"></div>
+        <div class="card" id="calcDetail"></div>
+      </div>
+    </div>
+
+    <!-- OBJETIVOS -->
+    <div id="goals" class="section">
+      <div id="goalsContent">
+        <div class="empty-state"><i class="ti ti-calculator" style="font-size:32px;display:block;margin-bottom:.5rem"></i>Primero calcula tus calorías<br>en la pestaña <strong>Calcular</strong></div>
+      </div>
+    </div>
+
+    <!-- DIETAS -->
+    <div id="diets" class="section">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Pulsa en cualquier dieta para ver el menú completo del día</p>
+      <div id="dietsList"></div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="tracker" class="section">
+      <div class="card">
+        <div class="card-title">Añadir alimento</div>
+        <div class="section-lbl" style="margin-bottom:.5rem">Alimentos frecuentes</div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="fg"><label class="lbl">Nombre del alimento</label><input type="text" id="foodName" placeholder="p.ej. Pechuga de pollo 150g"></div>
+        <div class="grid2">
+          <div class="fg"><label class="lbl">Calorías (kcal)</label><input type="number" id="foodKcal" placeholder="200" min="0"></div>
+          <div class="fg"><label class="lbl">Proteínas (g)</label><input type="number" id="foodProt" placeholder="30" min="0"></div>
+          <div class="fg"><label class="lbl">Carbohidratos (g)</label><input type="number" id="foodCarb" placeholder="0" min="0"></div>
+          <div class="fg"><label class="lbl">Grasas (g)</label><input type="number" id="foodFat" placeholder="5" min="0"></div>
+        </div>
+        <button class="btn" onclick="addFood()">+ Añadir al registro</button>
+      </div>
+
+      <div id="trackerSummary" style="display:none">
+        <div class="section-lbl" style="display:flex;justify-content:space-between;align-items:center">
+          <span>Resumen del día</span>
+          <button onclick="clearTracker()" style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;font-weight:normal;text-transform:none;letter-spacing:0">Limpiar todo</button>
+        </div>
+        <div class="grid4" id="trackerMetrics" style="margin-bottom:.75rem"></div>
+        <div id="tdeeBar" style="display:none">
+          <div class="total-bar-wrap">
+            <div class="total-bar-bg"><div class="total-bar-fill" id="totalBarFill" style="width:0%"></div></div>
+            <div class="total-bar-labels"><span id="barLeft">0 kcal consumidas</span><span id="barRight">objetivo: — kcal</span></div>
+          </div>
+        </div>
+        <div class="card" style="padding:.85rem 1rem;margin-bottom:.75rem">
+          <div id="macroChart"></div>
+        </div>
+      </div>
+
+      <div id="foodLog"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var tdee=0;
+var trackerFoods=[];
+
+var presets=[
+  {name:"Pechuga pollo 100g",k:110,p:23,c:0,f:2},
+  {name:"Huevo entero",k:78,p:6,c:0,f:5},
+  {name:"Arroz blanco 100g",k:130,p:3,c:28,f:0},
+  {name:"Avena 50g",k:190,p:7,c:32,f:3},
+  {name:"Atún lata",k:100,p:22,c:0,f:1},
+  {name:"Plátano",k:90,p:1,c:23,f:0},
+  {name:"Yogur griego 0%",k:100,p:10,c:7,f:0},
+  {name:"Salmón 100g",k:208,p:20,c:0,f:13},
+  {name:"Whey 30g",k:120,p:24,c:3,f:2},
+  {name:"Batata 100g",k:86,p:2,c:20,f:0},
+  {name:"Aguacate 1/2",k:120,p:1,c:6,f:11},
+  {name:"Leche entera 200ml",k:126,p:6,c:10,f:7},
+];
+
+var diets=[
+  {
+    name:"Déficit moderado",emoji:"🔥",
+    desc:"Pérdida de peso gradual y sostenible",
+    tags:["Pérdida de peso","Equilibrada"],tagColors:["t-amber","t-blue"],
+    kcal:1800,p:140,c:160,f:55,
+    meals:[
+      {t:"Desayuno",d:"Avena (60g) con leche desnatada, 1 plátano, 10 almendras. Café o té sin azúcar."},
+      {t:"Media mañana",d:"1 yogur griego 0% con 1 kiwi y canela."},
+      {t:"Comida",d:"150g pechuga de pollo a la plancha, 80g arroz integral, ensalada de tomate, lechuga y pepino con AOVE."},
+      {t:"Merienda",d:"30g requesón con 4 nueces y 1 mandarina."},
+      {t:"Cena",d:"200g merluza al horno con limón, 200g brócoli al vapor, 1 rebanada de pan integral."}
+    ]
+  },
+  {
+    name:"Volumen limpio",emoji:"💪",
+    desc:"Ganancia muscular minimizando acumulación de grasa",
+    tags:["Ganancia muscular","Alta proteína"],tagColors:["t-blue","t-red"],
+    kcal:2800,p:210,c:310,f:75,
+    meals:[
+      {t:"Desayuno",d:"4 claras + 2 huevos revueltos, 80g avena con leche, 1 plátano grande."},
+      {t:"Media mañana",d:"Batido: 30g proteína whey, 200ml leche, 1 plátano, 30g mantequilla de cacahuete."},
+      {t:"Comida",d:"200g ternera magra, 120g arroz blanco, 200g batata asada, ensalada variada."},
+      {t:"Pre-entreno",d:"2 tostadas integrales con 40g pavo y 1 fruta."},
+      {t:"Post-entreno",d:"30g proteína whey + 1 plátano."},
+      {t:"Cena",d:"250g salmón al horno, 150g quinoa, 200g espárragos a la plancha."}
+    ]
+  },
+  {
+    name:"Mantenimiento mediterráneo",emoji:"⚖️",
+    desc:"Equilibrio y salud a largo plazo",
+    tags:["Mantenimiento","Saludable"],tagColors:["t-green","t-blue"],
+    kcal:2200,p:130,c:240,f:80,
+    meals:[
+      {t:"Desayuno",d:"Tostada integral con tomate y AOVE, 2 huevos revueltos, 1 zumo de naranja natural."},
+      {t:"Media mañana",d:"Puñado de frutos secos + 1 fruta de temporada."},
+      {t:"Comida",d:"Ensalada niçoise: atún, judías verdes, huevo, tomate, aceituna, pan integral."},
+      {t:"Merienda",d:"Hummus con crudités (zanahoria, apio, pepino)."},
+      {t:"Cena",d:"Crema de verduras, 150g pollo al horno con hierbas, 100g pasta integral."}
+    ]
+  },
+  {
+    name:"Déficit alto en proteína",emoji:"⚡",
+    desc:"Pérdida de grasa preservando el músculo",
+    tags:["Pérdida de grasa","Baja en carbs"],tagColors:["t-red","t-amber"],
+    kcal:1700,p:160,c:80,f:90,
+    meals:[
+      {t:"Desayuno",d:"Tortilla 3 huevos con espinacas y queso fresco, 2 lonchas salmón ahumado, café negro."},
+      {t:"Media mañana",d:"30g frutos secos (nueces o almendras). Agua o infusión."},
+      {t:"Comida",d:"200g pechuga de pollo, ensalada grande con aguacate, tomate cherry, rúcula, AOVE y limón."},
+      {t:"Merienda",d:"2 huevos duros + 1 pepino en rodajas con sal y vinagre."},
+      {t:"Cena",d:"200g lubina a la plancha, 300g coliflor al vapor con cúrcuma y AOVE."}
+    ]
+  }
+];
+
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function calculate(){
+  var age=+document.getElementById('age').value;
+  var sex=document.getElementById('sex').value;
+  var w=+document.getElementById('weight').value;
+  var h=+document.getElementById('height').value;
+  var act=+document.getElementById('activity').value;
+  if(!age||!w||!h){alert('Completa todos los campos');return;}
+  var bmr=sex==='m'?(10*w)+(6.25*h)-(5*age)+5:(10*w)+(6.25*h)-(5*age)-161;
+  tdee=Math.round(bmr*act);
+  var bmi=+(w/((h/100)**2)).toFixed(1);
+  var bmiLabel=bmi<18.5?'Bajo peso':bmi<25?'Peso normal':bmi<30?'Sobrepeso':'Obesidad';
+  var protMin=Math.round(w*1.8);
+  document.getElementById('metricCards').innerHTML=
+    mc('TMB (Basal)',Math.round(bmr),'kcal/día')+
+    mc('TDEE (Total)',tdee,'kcal/día')+
+    mc('IMC',bmi,bmiLabel)+
+    mc('Proteína mín.',protMin,'g/día');
+  document.getElementById('calcDetail').innerHTML=
+    '<div class="card-title">Cómo se calculó</div>'+
+    crow('Fórmula Mifflin-St Jeor (TMB)',Math.round(bmr)+' kcal')+
+    crow('Factor actividad ×'+act,tdee+' kcal')+
+    crow('Proteína recomendada (×1.8)',protMin+'g/día')+
+    '<div class="tip">El TDEE es lo que tu cuerpo quema en total al día con tu nivel de actividad. Todo lo que comas por debajo = déficit. Por encima = superávit.</div>';
+  document.getElementById('calcResult').classList.remove('result-hidden');
+  updateGoals();
+  updateTdeeBar();
+}
+
+function mc(lbl,val,sub){return '<div class="metric-card"><div class="metric-lbl">'+lbl+'</div><div class="metric-val">'+val+'</div><div class="metric-sub">'+sub+'</div></div>';}
+function crow(lbl,val){return '<div class="calc-row"><span class="calc-lbl">'+lbl+'</span><span class="calc-val">'+val+'</span></div>';}
+
+function updateGoals(){
+  if(!tdee){return;}
+  var d=tdee-500,da=tdee-750,m=tdee,b=tdee+300,ba=tdee+500;
+  document.getElementById('goalsContent').innerHTML=
+    '<p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Tu TDEE calculado: <strong>'+tdee+' kcal/día</strong></p>'+
+    gc('#EF9F27','🔥 Déficit moderado',d,'−500 kcal/día → ~0,5 kg/semana de pérdida. Sostenible, preserva músculo.')+
+    gc('#E24B4A','⚡ Déficit agresivo',da,'−750 kcal/día → ~0,75 kg/semana. Más rápido pero mayor riesgo de perder músculo. Máx. 4-6 semanas.')+
+    gc('#1D9E75','⚖️ Mantenimiento',m,'Mantener peso actual. Ideal en fases de descanso o recomposición corporal.')+
+    gc('#378ADD','💪 Volumen limpio',b,'+300 kcal/día → ganancia lenta y limpia. Mínima acumulación de grasa. Recomendado para la mayoría.')+
+    gc('#7F77DD','🚀 Volumen agresivo',ba,'+500 kcal/día → ganancias más rápidas pero más grasa. Para principiantes o hardgainers.')+
+    '<div class="tip">💡 Ajusta cada 2-3 semanas según los resultados reales en báscula. El cuerpo se adapta.</div>';
+}
+
+function gc(color,title,kcal,desc){
+  return '<div class="goal-card" style="border-left-color:'+color+'">'+
+    '<div class="goal-title">'+title+'</div>'+
+    '<div class="goal-kcal" style="color:'+color+'">'+kcal+' kcal/día</div>'+
+    '<div class="goal-desc">'+desc+'</div></div>';
+}
+
+function renderDiets(){
+  var c=document.getElementById('dietsList');
+  c.innerHTML='';
+  diets.forEach(function(d,i){
+    var maxM=Math.max(d.p,d.c,d.f);
+    var div=document.createElement('div');
+    div.className='diet-card';
+    div.innerHTML=
+      '<div class="diet-header" onclick="toggleDiet('+i+')" style="user-select:none">'+
+        '<div style="flex:1">'+
+          '<div class="diet-name">'+d.emoji+' '+d.name+'</div>'+
+          '<div style="font-size:12px;color:var(--text2);margin-bottom:6px">'+d.desc+'</div>'+
+          '<div>'+d.tags.map(function(t,j){return '<span class="tag '+d.tagColors[j]+'">'+t+'</span>';}).join('')+'</div>'+
+        '</div>'+
+        '<div style="text-align:right;margin-left:12px;flex-shrink:0">'+
+          '<div style="font-size:18px;font-weight:600">'+d.kcal+'</div>'+
+          '<div style="font-size:11px;color:var(--text2)">kcal/día</div>'+
+          '<div class="chev" style="margin-top:4px"><i class="ti ti-chevron-down"></i></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="diet-body">'+
+        '<div style="margin-bottom:1rem">'+
+          mbar('Proteína',d.p,maxM,'#378ADD')+
+          mbar('Carbohidratos',d.c,maxM,'#EF9F27')+
+          mbar('Grasas',d.f,maxM,'#E24B4A')+
+        '</div>'+
+        d.meals.map(function(m){return '<div class="meal"><div class="meal-t">'+m.t+'</div><div class="meal-d">'+m.d+'</div></div>';}).join('')+
+        '<div class="tip" style="margin-top:.5rem">Este menú es orientativo. Adapta las cantidades a tu TDEE y objetivos personales.</div>'+
+      '</div>';
+    c.appendChild(div);
+  });
+}
+
+function mbar(n,v,max,col){
+  return '<div class="macro-row"><span class="macro-name">'+n+'</span><div class="macro-bar"><div class="macro-fill" style="width:'+Math.round(v/max*100)+'%;background:'+col+'"></div></div><span class="macro-val">'+v+'g</span></div>';
+}
+
+function toggleDiet(i){
+  document.querySelectorAll('.diet-card')[i].classList.toggle('open');
+}
+
+function renderPresets(){
+  var g=document.getElementById('presetGrid');
+  g.innerHTML='';
+  presets.forEach(function(p){
+    var b=document.createElement('button');
+    b.className='preset-btn';
+    b.innerHTML='<div class="preset-name">'+p.name+'</div><div class="preset-k">'+p.k+' kcal</div>';
+    b.onclick=function(){
+      document.getElementById('foodName').value=p.name;
+      document.getElementById('foodKcal').value=p.k;
+      document.getElementById('foodProt').value=p.p;
+      document.getElementById('foodCarb').value=p.c;
+      document.getElementById('foodFat').value=p.f;
+    };
+    g.appendChild(b);
+  });
+}
+
+function addFood(){
+  var name=document.getElementById('foodName').value.trim();
+  var kcal=+document.getElementById('foodKcal').value||0;
+  var prot=+document.getElementById('foodProt').value||0;
+  var carb=+document.getElementById('foodCarb').value||0;
+  var fat=+document.getElementById('foodFat').value||0;
+  if(!name||!kcal){alert('Introduce al menos el nombre y las calorías');return;}
+  trackerFoods.push({name:name,kcal:kcal,prot:prot,carb:carb,fat:fat});
+  document.getElementById('foodName').value='';
+  document.getElementById('foodKcal').value='';
+  document.getElementById('foodProt').value='';
+  document.getElementById('foodCarb').value='';
+  document.getElementById('foodFat').value='';
+  renderTracker();
+}
+
+function clearTracker(){if(confirm('¿Limpiar el registro del día?')){trackerFoods=[];renderTracker();}}
+
+function removeFood(i){trackerFoods.splice(i,1);renderTracker();}
+
+function updateTdeeBar(){
+  if(!tdee||!trackerFoods.length){document.getElementById('tdeeBar').style.display='none';return;}
+  var totK=trackerFoods.reduce(function(a,f){return a+f.kcal;},0);
+  var pct=Math.min(Math.round(totK/tdee*100),100);
+  var barEl=document.getElementById('tdeeBar');
+  barEl.style.display='block';
+  document.getElementById('totalBarFill').style.width=pct+'%';
+  document.getElementById('totalBarFill').style.background=pct>100?'#E24B4A':pct>85?'#EF9F27':'#1D9E75';
+  document.getElementById('barLeft').textContent=totK+' kcal consumidas ('+pct+'%)';
+  document.getElementById('barRight').textContent='objetivo TDEE: '+tdee+' kcal';
+}
+
+function renderTracker(){
+  var totK=trackerFoods.reduce(function(a,f){return a+f.kcal;},0);
+  var totP=trackerFoods.reduce(function(a,f){return a+f.prot;},0);
+  var totC=trackerFoods.reduce(function(a,f){return a+f.carb;},0);
+  var totF=trackerFoods.reduce(function(a,f){return a+f.fat;},0);
+  var summary=document.getElementById('trackerSummary');
+  var log=document.getElementById('foodLog');
+  if(!trackerFoods.length){summary.style.display='none';log.innerHTML='<div class="empty-state"><i class="ti ti-notes" style="font-size:32px;display:block;margin-bottom:.5rem"></i>Añade alimentos para ver tu registro del día</div>';return;}
+  summary.style.display='block';
+  document.getElementById('trackerMetrics').innerHTML=
+    mc('Calorías',totK,'kcal')+
+    mc('Proteína',Math.round(totP),'g')+
+    mc('Carbos',Math.round(totC),'g')+
+    mc('Grasas',Math.round(totF),'g');
+  updateTdeeBar();
+  var maxM=Math.max(totP,totC,totF)||1;
+  document.getElementById('macroChart').innerHTML=
+    mbar('Proteína',Math.round(totP),maxM,'#378ADD')+
+    mbar('Carbohidratos',Math.round(totC),maxM,'#EF9F27')+
+    mbar('Grasas',Math.round(totF),maxM,'#E24B4A');
+  log.innerHTML=trackerFoods.map(function(f,i){
+    return '<div class="food-row">'+
+      '<div>'+
+        '<div class="food-name">'+f.name+'</div>'+
+        '<div class="food-macros">P: '+f.prot+'g &nbsp; C: '+f.carb+'g &nbsp; G: '+f.fat+'g</div>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center">'+
+        '<span class="food-kcal">'+f.kcal+' kcal</span>'+
+        '<button class="del-btn" onclick="removeFood('+i+')" title="Eliminar"><i class="ti ti-trash"></i></button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+renderDiets();
+renderPresets();
+renderTracker();
+</script>
+</body>
+</html>
